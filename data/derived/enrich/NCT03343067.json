@@ -67,20 +67,6 @@
           "url": "https://europepmc.org/article/MED/33294846"
         },
         {
-          "id": "31862211",
-          "source": "MED",
-          "pmid": "31862211",
-          "pmcid": "PMC7175958",
-          "doi": "10.1016/j.neubiorev.2019.12.004",
-          "title": "Endometriosis and pain in the adolescent- striking early to limit suffering: A narrative review.",
-          "pub_year": "2020",
-          "first_publication_date": "2019-12-17",
-          "journal": "Neurosci Biobehav Rev",
-          "authors": "Sieberg CB, Lunde CE, Borsook D.",
-          "is_open_access": "N",
-          "url": "https://europepmc.org/article/MED/31862211"
-        },
-        {
           "id": "34405378",
           "source": "MED",
           "pmid": "34405378",
@@ -93,6 +79,20 @@
           "authors": "Vannuccini S, Clemenza S, Rossi M, Petraglia F.",
           "is_open_access": "Y",
           "url": "https://europepmc.org/article/MED/34405378"
+        },
+        {
+          "id": "31862211",
+          "source": "MED",
+          "pmid": "31862211",
+          "pmcid": "PMC7175958",
+          "doi": "10.1016/j.neubiorev.2019.12.004",
+          "title": "Endometriosis and pain in the adolescent- striking early to limit suffering: A narrative review.",
+          "pub_year": "2020",
+          "first_publication_date": "2019-12-17",
+          "journal": "Neurosci Biobehav Rev",
+          "authors": "Sieberg CB, Lunde CE, Borsook D.",
+          "is_open_access": "N",
+          "url": "https://europepmc.org/article/MED/31862211"
         }
       ]
     },
@@ -140,20 +140,6 @@
         "url": "https://europepmc.org/article/MED/33294846"
       },
       {
-        "id": "31862211",
-        "source": "MED",
-        "pmid": "31862211",
-        "pmcid": "PMC7175958",
-        "doi": "10.1016/j.neubiorev.2019.12.004",
-        "title": "Endometriosis and pain in the adolescent- striking early to limit suffering: A narrative review.",
-        "pub_year": "2020",
-        "first_publication_date": "2019-12-17",
-        "journal": "Neurosci Biobehav Rev",
-        "authors": "Sieberg CB, Lunde CE, Borsook D.",
-        "is_open_access": "N",
-        "url": "https://europepmc.org/article/MED/31862211"
-      },
-      {
         "id": "34405378",
         "source": "MED",
         "pmid": "34405378",
@@ -166,6 +152,20 @@
         "authors": "Vannuccini S, Clemenza S, Rossi M, Petraglia F.",
         "is_open_access": "Y",
         "url": "https://europepmc.org/article/MED/34405378"
+      },
+      {
+        "id": "31862211",
+        "source": "MED",
+        "pmid": "31862211",
+        "pmcid": "PMC7175958",
+        "doi": "10.1016/j.neubiorev.2019.12.004",
+        "title": "Endometriosis and pain in the adolescent- striking early to limit suffering: A narrative review.",
+        "pub_year": "2020",
+        "first_publication_date": "2019-12-17",
+        "journal": "Neurosci Biobehav Rev",
+        "authors": "Sieberg CB, Lunde CE, Borsook D.",
+        "is_open_access": "N",
+        "url": "https://europepmc.org/article/MED/31862211"
       }
     ],
     "has_results_publication": true,
@@ -173,8 +173,8 @@
       2019,
       2018,
       2020,
-      2020,
-      2022
+      2022,
+      2020
     ],
     "silence_after_completion": false,
     "sponsor_published_after": true,

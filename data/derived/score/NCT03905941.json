@@ -1,8 +1,8 @@
 {
   "nct_id": "NCT03905941",
   "score": 20.0,
-  "raw_weighted_sum": 24.5,
-  "arithmetic": "(18.0×35 + 18.0×30 + 25.0×20 + 52.2×15) / 100 = 24.5 then Walk-away (WALK_AWAY_WITHDRAWN, WALK_AWAY_ZERO_ENROLMENT): not a recruitment win; cap 20.0 → 20.0",
+  "raw_weighted_sum": 24.6,
+  "arithmetic": "(18.0×35 + 18.0×30 + 25.0×20 + 52.7×15) / 100 = 24.6 then Walk-away (WALK_AWAY_WITHDRAWN, WALK_AWAY_ZERO_ENROLMENT): not a recruitment win; cap 20.0 → 20.0",
   "weights": {
     "mechanism_evidence": 35.0,
     "failure_mode": 30.0,
@@ -44,15 +44,15 @@
       "note": "Inverted capture rate of female-specific population variables from the extraction."
     },
     "asset_accessibility": {
-      "value": 52.23,
+      "value": 52.67,
       "sponsor_status": "operating",
       "sponsor_points": 28.0,
       "phase": [
         "EARLY_PHASE1"
       ],
       "phase_points": 30.0,
-      "years_since_stop": 1.97,
-      "years_points": 98.7,
+      "years_since_stop": 2.01,
+      "years_points": 100.0,
       "sponsor_source_url": "https://www.virginia.edu",
       "note": "Mean of sponsor-status, phase-reached, and years-since-stop sub-scores from config/scoring.yaml."
     }
