@@ -94,7 +94,16 @@ def test_committed_ic_is_disposition_aware():
 
 
 def test_snapshot_json_not_rewritten_by_this_pack():
-    # Guard: the 578 CTG snapshot stays the committed unpaid corpus.
+    # The unpaid corpus is the 20260913 snapshot (578 assets) plus later upserts.
+    # Weekly refresh must merge by asset id. It must not replace the file with
+    # only the incremental score set (~33 assets).
     snap = load_json(ROOT / "dashboard" / "public" / "data" / "snapshot.json")
-    assert snap["snapshot_id"] == "20260913T054122Z"
-    assert snap["counts"]["n_assets"] == 578
+    assets = snap["assets"]
+    n = snap["counts"]["n_assets"]
+    assert isinstance(snap.get("snapshot_id"), str) and snap["snapshot_id"]
+    assert n == len(assets)
+    assert n >= 578
+    ids = {a.get("nct_id") for a in assets}
+    assert "NCT04372121" in ids  # linzagolix, present in the 578
+    assert "NCT03411980" in ids  # empty-rights queue sample, present in the 578
+    assert "NCT07874646" in ids  # added by the Nov 2026 refresh; must not be dropped

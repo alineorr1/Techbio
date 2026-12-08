@@ -60,6 +60,79 @@ def _asset_key(asset: dict[str, Any]) -> str:
     )
 
 
+# Fail the export when a write would shrink the committed corpus by more than this.
+SNAPSHOT_SHRINK_LIMIT = 0.05
+
+DASHBOARD_SNAPSHOT = (
+    Path(__file__).resolve().parents[2] / "dashboard" / "public" / "data" / "snapshot.json"
+)
+
+
+class SnapshotShrinkError(RuntimeError):
+    """The snapshot about to be written drops more than 5% of existing assets."""
+
+
+def merge_snapshot_assets(
+    existing: list[dict[str, Any]],
+    incoming: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Upsert `incoming` into `existing` by asset id.
+
+    An incoming record replaces the existing record with the same id.
+    Every other existing asset is kept, and new ids are appended.
+    """
+    merged: dict[str, dict[str, Any]] = {}
+    order: list[str] = []
+
+    def _put(asset: dict[str, Any], *, replace: bool) -> None:
+        key = _asset_key(asset)
+        if not key:
+            key = f"__unkeyed_{len(order)}"
+        if key not in merged:
+            order.append(key)
+            merged[key] = asset
+        elif replace:
+            merged[key] = asset
+
+    for asset in existing:
+        _put(asset, replace=False)
+    for asset in incoming:
+        _put(asset, replace=True)
+    return [merged[key] for key in order]
+
+
+def assert_snapshot_not_shrunk(
+    existing_n: int,
+    merged_n: int,
+    *,
+    limit: float = SNAPSHOT_SHRINK_LIMIT,
+) -> None:
+    """Raise when `merged_n` is more than `limit` below `existing_n`.
+
+    A drop of exactly `limit` (5%) is allowed. Growth and an empty baseline are allowed.
+    """
+    if existing_n <= 0:
+        return
+    if merged_n < existing_n * (1.0 - limit):
+        drop = (existing_n - merged_n) / existing_n
+        raise SnapshotShrinkError(
+            f"refusing to write snapshot: asset count would drop from {existing_n} "
+            f"to {merged_n} ({drop:.1%} > {limit:.0%})"
+        )
+
+
+def _load_existing_assets(path: Path) -> list[dict[str, Any]]:
+    if not path.is_file():
+        return []
+    payload = load_json(path)
+    assets = payload.get("assets") if isinstance(payload, dict) else None
+    if not isinstance(assets, list):
+        raise SnapshotShrinkError(
+            f"existing snapshot {path} has no asset list; refusing to overwrite"
+        )
+    return list(assets)
+
+
 def _indication(study: dict[str, Any]) -> str:
     cfg = indications_config()
     conds = " ".join(nested(study, "protocolSection", "conditionsModule", "conditions") or []).lower()
@@ -478,9 +551,9 @@ def load_feedback() -> list[dict[str, Any]]:
     return rows
 
 
-def export_snapshot(*, dest: Path | None = None) -> Path:
-    ensure_dirs()
-    assets = []
+def _assets_from_scores() -> tuple[list[dict[str, Any]], int, int]:
+    """Assets scored on this run. This is the incoming upsert set, not the full corpus."""
+    assets: list[dict[str, Any]] = []
     seen_programmes: set[str] = set()
     seen_ncts: set[str] = set()
     ctg_paths = sorted(p for p in SCORE_DIR.glob("*.json") if not _is_programme_key(p.stem))
@@ -511,11 +584,25 @@ def export_snapshot(*, dest: Path | None = None) -> Path:
         seen_programmes.add(pid)
         if a.get("nct_id"):
             seen_ncts.add(str(a["nct_id"]))
+    return assets, n_ctis, n_merged_skip
+
+
+def export_snapshot(*, dest: Path | None = None, dashboard_path: Path | None = None) -> Path:
+    ensure_dirs()
+    incoming, n_ctis, n_merged_skip = _assets_from_scores()
+    dashboard_public = dashboard_path or DASHBOARD_SNAPSHOT
+    existing = _load_existing_assets(dashboard_public)
+    # Upsert this run's assets into the committed snapshot. Do not replace the file
+    # with only the incremental score set — that is what shrunk the corpus to ~33.
+    assets = merge_snapshot_assets(existing, incoming)
+    assert_snapshot_not_shrunk(len(existing), len(assets))
+    n_existing = len(existing)
+    n_incoming = len(incoming)
     assets.sort(key=lambda a: -((a.get("score") or {}).get("score") or 0))
     prev = None
-    existing = sorted(SNAPSHOT_DIR.glob("snapshot_*.json"))
-    if existing:
-        prev = existing[-1]
+    previous_files = sorted(SNAPSHOT_DIR.glob("snapshot_*.json"))
+    if previous_files:
+        prev = previous_files[-1]
     snap_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     payload = {
         "snapshot_id": snap_id,
@@ -548,7 +635,6 @@ def export_snapshot(*, dest: Path | None = None) -> Path:
     # Stable pointer for the dashboard
     latest = SNAPSHOT_DIR / "latest.json"
     dump_json(latest, payload)
-    dashboard_public = Path(__file__).resolve().parents[2] / "dashboard" / "public" / "data" / "snapshot.json"
     dashboard_public.parent.mkdir(parents=True, exist_ok=True)
     dump_json(dashboard_public, payload)
     con = connect()
@@ -577,7 +663,10 @@ def export_snapshot(*, dest: Path | None = None) -> Path:
         "landscape_headline": payload["landscape"]["mean_female_specific_capture"],
     }
     dump_json(CHANGE_REPORT_DIR / f"change_{snap_id}.json", report)
-    print(f"[serve] snapshot {snap_id} n_assets={len(assets)} -> {out}")
+    print(
+        f"[serve] snapshot {snap_id} n_assets={len(assets)} "
+        f"(upserted {n_incoming} into {n_existing}) -> {out}"
+    )
     return out
 
 
